@@ -1,11 +1,8 @@
 # virtual env
 venv/
 .venv/
-
-# data and outputs
-data/
-*.csv
-*.db
+data/*
+!data/insurance_data_cleaned.csv.dvc
 
 # python
 __pycache__/
