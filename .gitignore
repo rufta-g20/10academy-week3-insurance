@@ -1,0 +1,25 @@
+# virtual env
+venv/
+.venv/
+
+# data and outputs
+data/
+*.csv
+*.db
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+# jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# environment variables
+.env
