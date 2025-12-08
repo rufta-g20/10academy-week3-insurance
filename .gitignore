@@ -1,6 +1,8 @@
 # virtual env
 venv/
 .venv/
+
+# data files
 data/*
 !data/insurance_data_cleaned.csv.dvc
 
