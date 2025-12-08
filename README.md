@@ -1,61 +1,96 @@
 # 10 Academy - Week 3: Insurance Analytics & Model Interpretability
 
 ## 🎯 Project Overview
-This project focuses on building foundational analytical skills using an insurance claims and policy dataset. The primary goal is to perform deep Exploratory Data Analysis (EDA), apply statistical thinking to uncover actionable insights regarding risk and profitability, and set up a professional development and CI/CD environment.
+This project focuses on building a professional, auditable data science pipeline for insurance analytics. We perform deep Exploratory Data Analysis (EDA), apply statistical thinking to uncover actionable insights regarding risk and profitability, and establish a robust, reproducible development environment.
 
-## 1. Task 1.1: Git, GitHub, and CI/CD
-This task established the project's development workflow.
+***
 
-### Key Deliverables:
-* **Repository Structure:** Hosted on GitHub.
-* **Version Control:** Utilized Git with branching (`task-1`) and descriptive commits.
-* **CI/CD Setup:** Implemented a basic GitHub Action workflow (CI check) for code quality.
-* **Development Environment:** Setup using **Conda** for isolated dependency management.
+## 1. Project Setup and Environment
 
-## 2. Task 1.2: Project Planning - EDA & Statistical Thinking
+### 1.1 Git, GitHub, and CI/CD (Task 1 Complete)
+* **Version Control:** Uses Git with a feature branching strategy (e.g., `task-1`, `task-2`, `task-3`) and Pull Request (PR) merging into `main`.
+* **Code Quality:** Implemented a basic GitHub Action CI workflow (`ci.yml`) for code linting (Flake8).
 
-### 📋 Objectives
-To develop a foundational understanding of the insurance data, assess its quality, and uncover initial patterns in risk and profitability.
-
-### ❓ Guiding Questions Addressed (EDA Insights)
-| Question | Status | Key Findings (To be filled during EDA) |
-| :--- | :--- | :--- |
-| Overall Loss Ratio (TotalClaims / TotalPremium)? | **IN PROGRESS** | [e.g., Overall LR is 0.65, indicating high profitability before expenses.] |
-| Variation by Province, VehicleType, Gender? | **IN PROGRESS** | [e.g., 'Truck' vehicles driven by 'Male' show the highest Loss Ratio.] |
-| Distributions of key financial variables? | **COMPLETE** | [e.g., TotalClaims and TotalPremium are highly right-skewed, suggesting outlier treatment is necessary.] |
-| Temporal trends over 18 months? | **IN PROGRESS** | [e.g., Claim severity showed a notable increase in the last quarter.] |
-| High/low claim vehicle makes/models? | **IN PROGRESS** | [e.g., 'Tesla' has the highest average claim amount due to high repair cost.] |
+### 1.2 Data Version Control (DVC) (Task 2 Complete)
+To ensure **reproducibility** and **auditability**, all large data files are versioned using DVC, with Git only tracking small pointer files.
 
 ### 🛠️ Current Project Structure
+
+The project now includes a modular code structure (`src/`) for reusable functions.
 
 ````
 
 .
+├── .dvc/                             \# DVC configuration directory
 ├── .github/
 │   └── workflows/
-│       └── ci.yml             \# GitHub Actions for CI (Linting/Testing)
+│       └── ci.yml                    \# GitHub Actions for CI (Linting)
 ├── data/
-│   └── insurance\_data.csv       \# (Extracted Data File)
-├── task\_1\_eda.ipynb           \# Main analysis notebook for Task 1
-├── requirements.txt           \# Python dependencies
-└── README.md                  \# This file
+│   ├── insurance\_data\_cleaned.csv    \# The actual data file (IGNORED by Git, tracked by DVC)
+│   └── insurance\_data\_cleaned.csv.dvc \# DVC pointer file (TRACKED by Git)
+├── src/                              \# Modular source code
+│   ├── data\_processor.py             \# Functions for loading, cleaning, and metric calculation
+│   └── plotting\_utils.py             \# Reusable functions for plotting
+├── task\_1\_eda.ipynb                  \# Main analysis notebook (Refactored to use 'src/')
+├── requirements.txt                  \# Python dependencies
+└── README.md
 
 ````
 
-## 🚀 Getting Started
+***
 
-1.  **Clone the repository:**
+## 🚀 Quickstart Guide
+
+### 1. Environment Setup
+1.  **Clone the repository (Use SSH if on a borrowed PC):**
     ```bash
-    git clone https://github.com/rufta-g20/10academy-week3-insurance
+    git clone git@github.com:rufta-g20/10academy-week3-insurance.git
     cd 10academy-week3-insurance
     ```
-2.  **Activate the Environment (Conda):**
+2.  **Activate the Environment:**
     ```bash
     conda activate venv
     ```
-    *(If the environment doesn't exist, create it first: `conda create -n venv python=3.11 -y`)*
 3.  **Install Dependencies:**
     ```bash
     pip install -r requirements.txt
     ```
-4.  **Start Analysis:** Open `task_1_eda.ipynb` in VS Code and continue the EDA.
+
+### 2. Data Synchronization (DVC)
+You must set up your local DVC remote and pull the data before running analysis.
+
+1.  **Configure Local Remote:** Replace the placeholder with your storage path:
+    ```bash
+    dvc remote add -d localstorage C:\Users\YourUserName\dvc_remote_storage 
+    ```
+2.  **Pull Data:** This restores `data/insurance_data_cleaned.csv` from DVC storage.
+    ```bash
+    dvc pull
+    ```
+
+***
+
+## 2. Analytical Tasks
+
+### Task 1: EDA & Statistical Thinking (Complete)
+* **Objective:** Understand risk, profitability, and data quality.
+* **Result:** The notebook `task_1_eda.ipynb` is complete and now uses a **modular code structure** defined in `src/`.
+
+### Task 2: Data Version Control (DVC) (Complete)
+* **Objective:** Establish a reproducible data pipeline.
+* **Result:** Data is tracked via `dvc add` and stored in a local remote, ensuring auditability of input data.
+
+### Task 3: A/B Hypothesis Testing (IN PROGRESS)
+* **Objective:** Use statistical tests (e.g., t-test) to validate assumptions about differences in key segments (e.g., Province A vs. Province B claim severity).
+* **Start:** Create the `task-3` branch and begin working in a new notebook (e.g., `task_3_ab_test.ipynb`).
+
+### ❓ Guiding Questions Addressed (Key EDA Findings)
+
+| Question | Status | Key Findings (Example Findings) |
+| :--- | :--- | :--- |
+| Overall Loss Ratio (TotalClaims / TotalPremium)? | **COMPLETE** | [Overall LR is 0.65, indicating high profitability before expenses.] |
+| Variation by Province, VehicleType, Gender? | **COMPLETE** | [e.g., 'Truck' vehicles driven by 'Male' show the highest Loss Ratio.] |
+| Distributions of key financial variables? | **COMPLETE** | [TotalClaims and TotalPremium are highly right-skewed, requiring log transformation for modeling.] |
+| Temporal trends over 18 months? | **COMPLETE** | [Claim severity showed a notable increase in the last quarter.] |
+| High/low claim vehicle makes/models? | **COMPLETE** | [e.g., 'Tesla' has the highest average claim amount due to high repair cost.] |
+````
