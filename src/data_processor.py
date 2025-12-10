@@ -1,5 +1,10 @@
 import pandas as pd
 import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
 
 def load_data(file_path: str = 'data/insurance_data_cleaned.csv') -> pd.DataFrame:
     """Loads the cleaned insurance data from a CSV file."""
@@ -135,3 +140,64 @@ def get_percentile_groups(df: pd.DataFrame, group_col: str, metric_col: str, per
     bottom_groups = high_volume_groups.nsmallest(n_top_bottom, metric_col)[group_col].tolist()
     
     return {'top': top_groups, 'bottom': bottom_groups}
+
+def create_modeling_pipeline(df: pd.DataFrame, target_col: str, test_size: float = 0.2, random_state: int = 42) -> tuple:
+    """
+    Handles preprocessing, feature engineering, and splits data for modeling.
+    
+    Returns: X_train, X_test, y_train, y_test, preprocessor
+    """
+    
+    # --- 1. Define Features and Targets ---
+    # Drop calculated margin/claimflag features if they exist and are not the target
+    features_df = df.drop(columns=['PolicyID', 'TransactionMonth', 'YearMonth', 
+                                   'TotalPremium', 'TotalClaims', 'ClaimFlag', 'Margin'], 
+                                   errors='ignore')
+    
+    X = features_df.drop(columns=[target_col], errors='ignore')
+    y = df[target_col]
+    
+    # Identify column types
+    numerical_cols = X.select_dtypes(include=np.number).columns.tolist()
+    categorical_cols = X.select_dtypes(include=['object', 'category']).columns.tolist()
+
+    # --- 2. Feature Engineering (Log Transformation for Skewness) ---
+    # Apply log(1+x) transformation to highly skewed numerical features
+    skewed_cols = ['CustomValueEstimate', 'SumInsured'] # Assuming these were identified in EDA
+    for col in skewed_cols:
+        if col in numerical_cols:
+            X[f'{col}_log'] = np.log1p(X[col])
+            numerical_cols.remove(col)
+            numerical_cols.append(f'{col}_log')
+            X.drop(columns=[col], inplace=True)
+
+    # --- 3. Preprocessing Pipelines ---
+    
+    # Numerical pipeline: Impute with median, then scale
+    numerical_transformer = Pipeline(steps=[
+        ('imputer', SimpleImputer(strategy='median')), # <--- ADDED IMPUTATION
+        ('scaler', StandardScaler())
+    ])
+    
+    # Categorical pipeline: Impute with a constant ('missing_cat'), then One-hot encode
+    categorical_transformer = Pipeline(steps=[
+        ('imputer', SimpleImputer(strategy='constant', fill_value='missing_category')), # <--- ADDED IMPUTATION
+        ('onehot', OneHotEncoder(handle_unknown='ignore'))
+    ])
+    
+    # Create the column transformer (preprocessor)
+    preprocessor = ColumnTransformer(
+        transformers=[
+            ('num', numerical_transformer, numerical_cols),
+            ('cat', categorical_transformer, categorical_cols)
+        ],
+        remainder='passthrough' # Keep any other columns, though none are expected
+    )
+
+    # --- 4. Train-Test Split ---
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=test_size, random_state=random_state, 
+        stratify=df['ClaimFlag'] if target_col == 'ClaimFlag' else None # Stratify for classification
+    )
+    
+    return X_train, X_test, y_train, y_test, preprocessor
