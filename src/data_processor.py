@@ -104,3 +104,34 @@ def calculate_postal_risk(df: pd.DataFrame, min_policies: int = 100) -> pd.DataF
     
     top_risk_codes = filtered_postal_risk.sort_values('LossRatio', ascending=False).head(10)
     return top_risk_codes
+
+def get_percentile_groups(df: pd.DataFrame, group_col: str, metric_col: str, percentile: float = 0.05) -> dict:
+    """Segments the data into top and bottom percentile groups based on a metric."""
+    
+    # 1. Calculate the metric for each group_col value
+    grouped_data = df.groupby(group_col).agg(
+        TotalClaims=('TotalClaims', 'sum'),
+        TotalPremium=('TotalPremium', 'sum'),
+        PolicyCount=('PolicyID', 'count')
+    ).reset_index()
+
+    # Calculate Loss Ratio
+    grouped_data['LossRatio'] = np.where(
+        grouped_data['TotalPremium'] != 0, 
+        grouped_data['TotalClaims'] / grouped_data['TotalPremium'], 
+        0
+    )
+    
+    # Filter for groups with enough volume (e.g., > 100 policies)
+    min_policies = 100
+    high_volume_groups = grouped_data[grouped_data['PolicyCount'] >= min_policies]
+
+    # 2. Determine percentile cutoffs based on the metric
+    n_groups = len(high_volume_groups)
+    n_top_bottom = int(n_groups * percentile)
+    
+    # 3. Get the lists of group IDs
+    top_groups = high_volume_groups.nlargest(n_top_bottom, metric_col)[group_col].tolist()
+    bottom_groups = high_volume_groups.nsmallest(n_top_bottom, metric_col)[group_col].tolist()
+    
+    return {'top': top_groups, 'bottom': bottom_groups}
